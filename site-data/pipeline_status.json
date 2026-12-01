@@ -1,8 +1,8 @@
 {
-  "run_id": "20261123T223034Z",
-  "started_at": "2026-11-23T22:30:34.465820+00:00",
-  "finished_at": "2026-11-23T22:31:45.704421+00:00",
-  "duration_seconds": 71.2,
+  "run_id": "20261130T235843Z",
+  "started_at": "2026-11-30T23:58:43.146597+00:00",
+  "finished_at": "2026-11-30T23:59:48.806688+00:00",
+  "duration_seconds": 65.7,
   "status": "passed",
   "storage": "Cloudflare R2",
   "metro": {
@@ -12,21 +12,21 @@
   "fdic_sources": [
     {
       "endpoint": "institutions",
-      "index_name": "institutions_20261120100008",
-      "created_at": "2026-11-20T12:56:44Z",
+      "index_name": "institutions_20261127100007",
+      "created_at": "2026-11-27T13:01:38Z",
       "rows": 27838
     },
     {
       "endpoint": "locations",
-      "index_name": "locations_20261120100008",
-      "created_at": "2026-11-20T12:44:45Z",
-      "rows": 77997
+      "index_name": "locations_20261127100007",
+      "created_at": "2026-11-27T12:50:07Z",
+      "rows": 77976
     },
     {
       "endpoint": "history",
-      "index_name": "history_20261120100008",
-      "created_at": "2026-11-20T11:21:07Z",
-      "rows": 2297
+      "index_name": "history_20261127100007",
+      "created_at": "2026-11-27T11:25:02Z",
+      "rows": 2298
     },
     {
       "endpoint": "sod",
@@ -46,64 +46,64 @@
       "layer": "bronze",
       "table_name": "institutions",
       "row_count": 27838,
-      "total_rows": 111343,
-      "delta_version": 3
+      "total_rows": 139181,
+      "delta_version": 4
     },
     {
       "layer": "bronze",
       "table_name": "locations",
-      "row_count": 77997,
-      "total_rows": 312012,
-      "delta_version": 3
+      "row_count": 77976,
+      "total_rows": 389988,
+      "delta_version": 4
     },
     {
       "layer": "bronze",
       "table_name": "history",
-      "row_count": 2297,
-      "total_rows": 9191,
-      "delta_version": 3
+      "row_count": 2298,
+      "total_rows": 11489,
+      "delta_version": 4
     },
     {
       "layer": "bronze",
       "table_name": "sod",
       "row_count": 12016,
-      "total_rows": 48064,
-      "delta_version": 3
+      "total_rows": 60080,
+      "delta_version": 4
     },
     {
       "layer": "bronze",
       "table_name": "sod_fdic_totals",
       "row_count": 33,
-      "total_rows": 132,
-      "delta_version": 3
+      "total_rows": 165,
+      "delta_version": 4
     },
     {
       "layer": "silver",
       "table_name": "dim_metro_county",
       "row_count": 19,
       "total_rows": 19,
-      "delta_version": 3
+      "delta_version": 4
     },
     {
       "layer": "silver",
       "table_name": "dim_bank",
       "row_count": 27838,
-      "total_rows": 27851,
-      "delta_version": 2
+      "total_rows": 27879,
+      "delta_version": 3
     },
     {
       "layer": "silver",
       "table_name": "dim_branch",
-      "row_count": 77997,
-      "total_rows": 78066,
-      "delta_version": 2
+      "row_count": 77976,
+      "total_rows": 78101,
+      "delta_version": 3
     },
     {
       "layer": "silver",
       "table_name": "fact_branch_event",
-      "row_count": 2280,
-      "total_rows": 2280,
-      "delta_version": 2
+      "row_count": 2281,
+      "total_rows": 2281,
+      "delta_version": 3
     },
     {
       "layer": "silver",
@@ -115,42 +115,42 @@
     {
       "layer": "gold",
       "table_name": "branches_now",
-      "row_count": 235,
-      "total_rows": 235,
-      "delta_version": 3
+      "row_count": 234,
+      "total_rows": 234,
+      "delta_version": 4
     },
     {
       "layer": "gold",
       "table_name": "branch_events_by_year",
       "row_count": 540,
       "total_rows": 540,
-      "delta_version": 3
+      "delta_version": 4
     },
     {
       "layer": "gold",
       "table_name": "branch_events",
-      "row_count": 642,
-      "total_rows": 642,
-      "delta_version": 3
+      "row_count": 643,
+      "total_rows": 643,
+      "delta_version": 4
     },
     {
       "layer": "gold",
       "table_name": "deposit_share_by_year",
       "row_count": 5502,
       "total_rows": 5502,
-      "delta_version": 3
+      "delta_version": 4
     }
   ],
   "checks": [
     {
       "name": "row counts vs last run (bronze)",
       "passed": true,
-      "detail": "5 tables within \u00b110% of run 20261116T205335Z"
+      "detail": "5 tables within \u00b110% of run 20261123T223034Z"
     },
     {
       "name": "row counts vs last run (silver, gold)",
       "passed": true,
-      "detail": "9 tables within \u00b110% of run 20261116T205335Z"
+      "detail": "9 tables within \u00b110% of run 20261123T223034Z"
     },
     {
       "name": "unique keys",
@@ -165,7 +165,7 @@
     {
       "name": "no future dates",
       "passed": true,
-      "detail": "nothing after 2026-11-23"
+      "detail": "nothing after 2026-11-30"
     },
     {
       "name": "metro deposits match FDIC totals",
@@ -175,7 +175,7 @@
     {
       "name": "branch count matches FDIC's CBSA count",
       "passed": true,
-      "detail": "235 branches in gold, FDIC lists 235 under CBSA 47260"
+      "detail": "234 branches in gold, FDIC lists 234 under CBSA 47260"
     },
     {
       "name": "deposit shares sum to 100%",
@@ -185,13 +185,20 @@
     {
       "name": "event list matches yearly counts",
       "passed": true,
-      "detail": "642 listed openings and closings match the metro's yearly counts"
+      "detail": "643 listed openings and closings match the metro's yearly counts"
     }
   ],
   "no_callout_certs": [
     35095
   ],
   "recent_runs": [
+    {
+      "run_id": "20261130T235843Z",
+      "started_at": "2026-11-30T23:58:43Z",
+      "duration_seconds": 65.7,
+      "status": "passed",
+      "failed_checks": []
+    },
     {
       "run_id": "20261123T223034Z",
       "started_at": "2026-11-23T22:30:34Z",
