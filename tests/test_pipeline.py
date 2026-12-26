@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
+from datetime import datetime, timedelta, timezone
 
 import pyarrow as pa
 import pytest
@@ -263,3 +264,45 @@ def test_history_filter_groups_counties_by_state():
         "(OFF_PSTNUM:37 AND OFF_CNTYNUM:(53)) OR (OFF_PSTNUM:51 AND OFF_CNTYNUM:(73 OR 810))"
     )
     assert fetch.sod_filter(counties) == "STCNTYBR:(51810 OR 51073 OR 37053)"
+
+
+# --- Monthly housekeeping ----------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("started", "due"),
+    [
+        ("2026-12-07T11:00", True),  # first Monday, on time
+        ("2026-12-07T23:59", True),  # late, same day
+        ("2026-12-08T00:24", True),  # the real Dec 7 run: past midnight, already day 8
+        ("2026-12-14T11:00", False),  # second Monday
+        ("2026-12-15T08:26", False),  # the real Dec 14 run, 21 hours late
+        ("2027-01-04T11:00", True),  # next first Monday
+        ("2026-12-01T00:30", False),  # Nov 30's run, late into day 1 of the next month
+        ("2027-02-02T03:00", True),  # first Monday on day 1, late
+    ],
+)
+def test_housekeeping_follows_the_scheduled_monday(started, due):
+    now = datetime.fromisoformat(started).replace(tzinfo=timezone.utc)
+    assert run.housekeeping_due(now) is due
+
+
+@pytest.mark.parametrize("hours_late", [0, 13, 24, 72])
+def test_housekeeping_is_due_once_a_month_however_late(hours_late):
+    slot = datetime(2026, 11, 2, 11, 0, tzinfo=timezone.utc)
+    months = defaultdict(int)
+    while slot.year < 2029:
+        months[slot.strftime("%Y-%m")] += run.housekeeping_due(slot + timedelta(hours=hours_late))
+        slot += timedelta(weeks=1)
+    assert set(months.values()) == {1}
+
+
+def test_if_due_skips_housekeeping_on_other_weeks(monkeypatch):
+    calls = []
+    monkeypatch.setattr(run, "housekeeping", lambda: calls.append(1) or 0)
+    monkeypatch.setattr(run, "housekeeping_due", lambda _now: False)
+    assert run.main(["--housekeeping", "--if-due"]) == 0
+    assert calls == []
+    # Without --if-due (a manual run with the box ticked) it always runs.
+    assert run.main(["--housekeeping"]) == 0
+    assert calls == [1]

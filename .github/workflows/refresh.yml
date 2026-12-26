@@ -50,7 +50,8 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: python -m pipeline.run
 
-      # OPTIMIZE + VACUUM once a month: the first Monday is the only one on day 1-7.
+      # OPTIMIZE + VACUUM once a month. --if-due goes by the Monday the run was scheduled
+      # for, not today's date: GitHub often starts this job hours late, sometimes on Tuesday UTC.
       - name: Compact and vacuum the lake (first Monday of the month)
         env:
           LAKE_URI: ${{ secrets.LAKE_URI }}
@@ -60,10 +61,12 @@ jobs:
           EVENT: ${{ github.event_name }}
           ASKED: ${{ inputs.housekeeping }}
         run: |
-          if [ "$ASKED" = "true" ] || { [ "$EVENT" = "schedule" ] && [ "$(date -u +%-d)" -le 7 ]; }; then
+          if [ "$ASKED" = "true" ]; then
             python -m pipeline.run --housekeeping
+          elif [ "$EVENT" = "schedule" ]; then
+            python -m pipeline.run --housekeeping --if-due
           else
-            echo "Not the first Monday of the month; skipped."
+            echo "Manual run without the housekeeping box; skipped."
           fi
 
       - name: Commit site data if changed

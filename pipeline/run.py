@@ -3,6 +3,7 @@
     python -m pipeline.run                 fetch -> bronze -> silver -> checks -> gold
     python -m pipeline.run --skip-fetch    rebuild silver and gold from existing bronze
     python -m pipeline.run --housekeeping  OPTIMIZE + VACUUM every table (monthly)
+    python -m pipeline.run --housekeeping --if-due  the same, only in the week of the month's first Monday
 
 Exits non-zero when any check fails; gold and site-data/ then keep the last
 good version. One writer at a time is assumed (no lock service on R2).
@@ -14,7 +15,7 @@ import argparse
 import json
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pyarrow as pa
 
@@ -272,6 +273,17 @@ def run(source=None, run_ts: datetime | None = None, skip_fetch: bool = False, l
     return 0
 
 
+def housekeeping_due(now: datetime) -> bool:
+    """True when `now` (UTC) falls in a week whose Monday is the month's first.
+
+    GitHub can start the Monday job many hours late, even past midnight UTC, so
+    today's date can't decide this. Going back to the week's Monday recovers the
+    day the run was scheduled for, whatever the delay (up to a week).
+    """
+    monday = now.date() - timedelta(days=now.weekday())
+    return monday.day <= 7
+
+
 def housekeeping(log=print) -> int:
     """OPTIMIZE (compact small files) then VACUUM (delete unreferenced files).
 
@@ -297,8 +309,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m pipeline.run", description=__doc__.split("\n\n")[0])
     parser.add_argument("--skip-fetch", action="store_true", help="rebuild silver and gold from existing bronze")
     parser.add_argument("--housekeeping", action="store_true", help="OPTIMIZE + VACUUM every table, then stop")
+    parser.add_argument(
+        "--if-due",
+        action="store_true",
+        help="with --housekeeping: skip unless this week's Monday is the month's first",
+    )
     args = parser.parse_args(argv)
     if args.housekeeping:
+        if args.if_due and not housekeeping_due(datetime.now(timezone.utc)):
+            print("This week's Monday isn't the first of the month; housekeeping skipped.")
+            return 0
         return housekeeping()
     return run(skip_fetch=args.skip_fetch)
 

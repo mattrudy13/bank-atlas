@@ -57,7 +57,7 @@ https://claude.ai/artifact/M2PPVRL2C4QG7pU3KWDrgp
     .venv/bin/python -m pipeline.run               # full run (~95 s against R2 from the Mac)
     .venv/bin/python -m pipeline.run --skip-fetch  # rebuild silver/gold from bronze
     .venv/bin/python -m pipeline.run --housekeeping  # OPTIMIZE + VACUUM
-    .venv/bin/python -m pytest -q                  # 14 tests, no network, always a temp local lake
+    .venv/bin/python -m pytest -q                  # 27 tests, no network, always a temp local lake
 
 `.env` (gitignored) sets `LAKE_URI=s3://bank-atlas-lake`, so local runs write to the same R2 lake as the
 weekly job. Delta on R2 has no lock service: never run locally while the Actions job runs (Mondays ~6 AM ET).
@@ -80,6 +80,8 @@ keeps failing every run until one passes with a raised `ROW_COUNT_TOLERANCE_PCT`
   the pipeline against R2, then commits `site-data/` as github-actions[bot]. Secrets go only to the pipeline
   steps. A failed check fails the run (GitHub emails Rudy) and site-data stays at the last good run. The
   first Monday of each month also runs `--housekeeping`; a manual run has a "housekeeping" box.
+- GitHub often starts the job 10+ hours late, sometimes on Tuesday UTC, so `housekeeping_due` (`run.py`) goes by
+  the week's Monday, not today's date. The old day-of-month check skipped Dec 7, 2026 with a green run.
 - VACUUM keeps 7 days (`VACUUM_RETENTION_HOURS` in `run.py`), so after housekeeping, time travel reaches back
   about a week.
 
